@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>科定KD板 報價查詢</title>
+<style>
+  :root{
+    --bg:#eef1f4; --card:#fff; --ink:#22282e; --muted:#75808c;
+    --line:#dde3e9; --brand:#2f4b6e; --brand2:#5a7ba6;
+    --hi:#eef5ff; --hi-line:#7fa8d9; --deal:#2e7d5b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.5;-webkit-text-size-adjust:100%}
+  header{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:16px 18px}
+  header h1{margin:0;font-size:20px;letter-spacing:.5px}
+  header .sub{opacity:.9;font-size:12px;margin-top:4px}
+  .wrap{max-width:760px;margin:0 auto;padding:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;
+    box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  h2{margin:0 0 4px;font-size:17px;color:var(--brand)}
+  .meta{font-size:12px;color:var(--muted);margin:0 0 12px}
+  label.fld{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  input[type=text],select{width:100%;padding:11px 12px;font-size:16px;border:1px solid var(--line);
+    border-radius:9px;background:#fbfcfe;color:var(--ink)}
+  input[type=text]:focus,select:focus{outline:none;border-color:var(--brand2);box-shadow:0 0 0 3px rgba(90,123,166,.18)}
+  .row2{display:flex;gap:10px;flex-wrap:wrap}
+  .row2>div{flex:1;min-width:200px}
+  .official{display:inline-flex;align-items:center;gap:6px;background:var(--brand2);color:#fff;
+    text-decoration:none;padding:10px 14px;border-radius:9px;font-size:14px;font-weight:700}
+  .official:active{opacity:.85}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .result{border:1px dashed var(--hi-line);background:var(--hi);border-radius:10px;padding:12px 14px;
+    margin-top:14px;font-size:15px}
+  .result .final{font-size:22px;font-weight:800;color:var(--deal)}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  th,td{border:1px solid var(--line);padding:8px;text-align:left}
+  th{background:#e9eef5;color:var(--brand)}
+  td.num{text-align:center;font-weight:700;color:var(--brand)}
+  .hint{font-size:12px;color:var(--muted)}
+  .chip{padding:7px 12px;border:1px solid var(--line);background:#fbfcfe;border-radius:20px;
+    font-size:14px;font-weight:700;color:var(--brand);cursor:pointer}
+  .chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .mbox{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;border:1px dashed var(--hi-line);
+    background:var(--hi);border-radius:10px;padding:14px}
+  .mbox img{width:190px;max-width:100%;border-radius:8px;border:1px solid var(--line);align-self:flex-start;display:block;cursor:pointer}
+  .mbox a img{transition:opacity .15s}
+  .mbox a:hover img{opacity:.85}
+  .mbox .info{flex:1;min-width:220px}
+  .mbox .code{font-size:20px;font-weight:800;color:var(--brand)}
+  .mbox .nm{font-size:15px;margin:2px 0 8px}
+  .mbox table{margin-top:4px}
+  .mbox td.p{text-align:right;font-weight:800;color:var(--deal);white-space:nowrap}
+  .ptoggle{display:inline-flex;align-items:center;gap:7px;margin:4px 0 2px;padding:7px 12px;
+    background:#fff;border:1px solid var(--hi-line);border-radius:8px;font-size:14px;font-weight:700;
+    color:var(--brand);cursor:pointer;user-select:none}
+  .ptoggle input{width:16px;height:16px;cursor:pointer}
+  footer{max-width:760px;margin:0 auto;padding:6px 14px 30px;color:var(--muted);font-size:12px}
+  @media (max-width:520px){ header h1{font-size:18px} }
+</style>
+</head>
+<body>
+<header>
+  <h1>科定KD板　報價查詢</h1>
+  <div class="sub">KD 科定｜塗裝板 · 批批板 · 美耐板 · 木地板　—　官網牌價 × 優惠試算</div>
+</header>
+
+<div class="wrap">
+
+  <div class="card" id="modelCard" style="display:none">
+    <h2>🔎 型號查詢（塗裝木皮板・批批板・美耐板・木地板・星光擬真板）</h2>
+    <div class="meta">輸入型號（例：K6121AN、P101C、L214A、H160B、K3187D、C160N），自動顯示圖案、牌價與優惠價。資料日期：<span id="mdate">—</span></div>
+    <input type="text" id="mq" placeholder="輸入型號…" autocomplete="off">
+    <div id="mchips" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"></div>
+    <div id="mdetail"></div>
+  </div>
+
+  <div class="card">
+    <h2>📥 下載最新官網價格表</h2>
+    <div class="meta">價格以官網最新價格表（牌價）為準，下載後用下方計算器換算優惠價。</div>
+    <div class="btnrow">
+      <a class="official" href="https://www.twkd.com/tw/download_list.php" target="_blank" rel="noopener">科定 KD 價格表下載（塗裝板/批批板/美耐板/木地板）</a>
+      <a class="official" href="https://www.twstarlight.com/download" target="_blank" rel="noopener">星光擬真板 價格表下載</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🧮 優惠價計算器</h2>
+    <div class="meta">選產品類別、輸入官網牌價，自動算出優惠價。</div>
+    <div class="row2">
+      <div>
+        <label class="fld" for="rule">產品類別</label>
+        <select id="rule"></select>
+      </div>
+      <div>
+        <label class="fld" for="price">輸入官網牌價</label>
+        <input type="text" id="price" inputmode="numeric" placeholder="例：3200" autocomplete="off">
+      </div>
+    </div>
+    <div class="result" id="out">請選產品類別、輸入牌價。</div>
+  </div>
+
+  <div class="card">
+    <h2>📋 優惠規則一覽</h2>
+    <table id="ruleTbl"></table>
+    <div class="hint" style="margin-top:8px">※ 規則若有調整，請編輯本檔上方「RULES」區塊的數字即可。</div>
+  </div>
+
+</div>
+
+<footer>價格以科定官方正式報價為準，本工具僅供內部試算參考。｜<a href="https://www.twkd.com/" target="_blank" rel="noopener">科定 KD 官網</a></footer>
+
+<script src="型號資料.js"></script>
+<script>
+(function(){
+  "use strict";
+  /* =============== 型號查詢（星光擬真板） =============== */
+  var MD = window.MODEL_DATA;
+  if(MD && MD['型號'] && MD['型號'].length){
+    var card = document.getElementById('modelCard');
+    card.style.display = '';
+    document.getElementById('mdate').textContent = MD['資料日期'] || '—';
+    var LIST = MD['型號'];
+    var showPrice = false;   // 牌價/優惠價 預設收起，勾選才顯示
+    var mq = document.getElementById('mq');
+    var chips = document.getElementById('mchips');
+    var detail = document.getElementById('mdetail');
+
+    function norm(s){ return String(s).toUpperCase().replace(/[\s\-\.]/g,''); }
+
+    function showDetail(m){
+      var rule = (MD['優惠規則']||{})[m.cat] || null;
+      function offOf(k){
+        if(!rule) return 0;
+        if(rule[k] !== undefined) return rule[k];
+        if(rule['*'] !== undefined) return rule['*'];
+        return 0;
+      }
+      var hasOff = false;
+      Object.keys(m.prices).forEach(function(k){ if(m.prices[k]!=null && offOf(k)>0) hasOff = true; });
+      var rows = '';
+      Object.keys(m.prices).forEach(function(k){
+        var v = m.prices[k];
+        if(v == null) return;
+        rows += '<tr><td>'+k+'</td><td class="p" style="color:var(--brand)">$'+v.toLocaleString('en-US')+'</td>';
+        if(hasOff){
+          var off = offOf(k);
+          rows += off>0
+            ? '<td class="p">$'+(v-off).toLocaleString('en-US')+'</td>'
+            : '<td class="p" style="color:var(--muted);font-weight:400">依牌價</td>';
+        }
+        rows += '</tr>';
+      });
+      var sub = m.cat + (m.series ? '・'+m.series+(/系列$/.test(m.series)?'':'系列') : '');
+      var extra = '';
+      if(m.size) extra += '尺寸 '+m.size+(m.surface?'｜'+m.surface:'')+(m.box?'｜每箱'+m.box+'坪':'')+'<br>';
+      if(m.flags && m.flags.length) extra += '可訂製：'+m.flags.join('、')+'<br>';
+      var link = m.page || '';
+      var imgHtml = '';
+      if(m.img){
+        imgHtml = link
+          ? '<a href="'+link+'" target="_blank" rel="noopener" title="到官網看完整介紹"><img src="'+m.img+'" alt="'+m.code+'" onerror="this.style.display=\'none\'"></a>'
+          : '<img src="'+m.img+'" alt="'+m.code+'" onerror="this.style.display=\'none\'">';
+      }
+      detail.innerHTML = '<div class="mbox">'
+        + imgHtml
+        + '<div class="info">'
+        + '<div class="code">'+m.code+'</div>'
+        + '<div class="nm">'+m.name+'　<span class="hint">'+sub+'</span></div>'
+        + (m.page ? '<div style="margin-bottom:6px"><a href="'+m.page+'" target="_blank" rel="noopener" style="color:var(--brand2);font-weight:700;font-size:13px;text-decoration:none">🔗 官網完整介紹（尺寸/特性/大圖） ↗</a></div>' : '')
+        + (extra ? '<div class="hint" style="margin-bottom:6px">'+extra+'</div>' : '')
+        + '<label class="ptoggle"><input type="checkbox" id="pricetoggle"'+(showPrice?' checked':'')+'> 顯示牌價／優惠價</label>'
+        + '<div id="pricewrap" style="display:'+(showPrice?'':'none')+'">'
+        + '<table><tr><th>規格</th><th style="text-align:right">牌價</th>'+(hasOff?'<th style="text-align:right">優惠價</th>':'')+'</tr>'+rows+'</table>'
+        + '<div class="hint" style="margin-top:8px">'
+        + (hasOff ? '優惠價＝牌價扣固定額（塗裝板木皮板−400/不織布−200；批批板板材−400；美耐板−400），封邊條等配件依牌價。'
+                  : '以上為官網牌價（未稅），此類別未列優惠規則。')
+        + '皆為未稅價，實際以正式報價為準。</div>'
+        + '</div>'
+        + '</div></div>';
+      var tog = document.getElementById('pricetoggle');
+      if(tog){
+        tog.addEventListener('change', function(){
+          showPrice = tog.checked;
+          document.getElementById('pricewrap').style.display = showPrice ? '' : 'none';
+        });
+      }
+    }
+
+    function search(){
+      var q = norm(mq.value);
+      chips.innerHTML = ''; detail.innerHTML = '';
+      if(!q) return;
+      var hits = LIST.filter(function(m){ return m.code.indexOf(q) !== -1; });
+      if(!hits.length){
+        detail.innerHTML = '<div class="hint" style="margin-top:10px">找不到型號「'+mq.value+'」，請確認（例：C160N、N287C）。</div>';
+        return;
+      }
+      if(hits.length > 1){
+        hits.slice(0,14).forEach(function(m,i){
+          var b = document.createElement('button');
+          b.className = 'chip' + (i===0?' on':'');
+          b.textContent = m.code + ' ' + m.name + '（' + m.cat + '）';
+          b.onclick = function(){
+            [].forEach.call(chips.children,function(c){c.classList.remove('on');});
+            b.classList.add('on'); showDetail(m);
+          };
+          chips.appendChild(b);
+        });
+        if(hits.length > 14){
+          var more = document.createElement('span');
+          more.className='hint'; more.textContent = '…共 '+hits.length+' 筆，請再多打幾個字';
+          chips.appendChild(more);
+        }
+      }
+      showDetail(hits[0]);
+    }
+    mq.addEventListener('input', search);
+  }
+
+  /* =============== RULES（日後折扣有變，只改這裡） =============== */
+  var RULES = [
+    { 類別: "塗裝板－木皮板",  折扣: 400, 備註: "牌價扣400" },
+    { 類別: "塗裝板－不織布",  折扣: 200, 備註: "牌價扣200" },
+    { 類別: "批批板－板材類",  折扣: 400, 備註: "牌價扣400（粗料除外）" },
+    { 類別: "批批板－粗料",    折扣: 0,   備註: "以牌價計算" },
+    { 類別: "批批板－配件類",  折扣: 0,   備註: "以牌價計算" },
+    { 類別: "美耐板－板材",    折扣: 400, 備註: "牌價扣400" },
+    { 類別: "木地板",          折扣: 0,   備註: "未列優惠規則，請洽詢" }
+  ];
+  /* =============================================================== */
+
+  var sel = document.getElementById('rule');
+  var inp = document.getElementById('price');
+  var out = document.getElementById('out');
+
+  RULES.forEach(function(r, i){
+    var o = document.createElement('option');
+    o.value = i;
+    o.textContent = r.類別 + '　（' + r.備註 + '）';
+    sel.appendChild(o);
+  });
+
+  var tbl = '<tr><th>產品類別</th><th style="text-align:center">折扣</th><th>備註</th></tr>';
+  RULES.forEach(function(r){
+    tbl += '<tr><td>'+r.類別+'</td><td class="num">'+(r.折扣 ? '−$'+r.折扣 : '—')+'</td><td>'+r.備註+'</td></tr>';
+  });
+  document.getElementById('ruleTbl').innerHTML = tbl;
+
+  function upd(){
+    var r = RULES[Number(sel.value)];
+    var raw = String(inp.value).replace(/[,\s$]/g,'');
+    var v = Number(raw);
+    if(!raw || isNaN(v) || v <= 0){
+      out.innerHTML = '目前規則：<b>'+r.類別+'</b> — '+r.備註+'。請輸入牌價（數字）。';
+      return;
+    }
+    var off = r.折扣 || 0;
+    var final = v - off;
+    out.innerHTML = '<b>'+r.類別+'</b>：牌價 $'+v.toLocaleString('en-US')
+      + (off ? ' － $'+off : '')
+      + '　＝　<span class="final">$'+final.toLocaleString('en-US')+'</span>'
+      + '　<span class="hint">（'+r.備註+'）</span>';
+  }
+  sel.addEventListener('change', upd);
+  inp.addEventListener('input', upd);
+})();
+</script>
+</body>
+</html>
